@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HairMNL 2026 — Architecture &amp; Feasibility</title>
+<link rel="stylesheet" href="fonts/fonts.css" />
+<link rel="stylesheet" href="styles/tokens.css" />
+<style>
+  body { background: var(--hm-paper); color: var(--hm-ink); font-family: var(--font-sans); margin: 0; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 96px 48px 120px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--hm-ink-muted); margin-bottom: 16px; }
+  h1 { font-family: var(--font-display); font-size: clamp(48px, 7vw, 96px); line-height: 1.04; letter-spacing: -0.015em; margin: 0 0 32px; }
+  h1 em { font-style: italic; }
+  h2 { font-family: var(--font-display); font-size: clamp(28px, 3.2vw, 40px); line-height: 1.1; margin: 64px 0 20px; letter-spacing: -0.01em; }
+  h3 { font-family: var(--font-sans); font-weight: 500; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; margin: 40px 0 12px; }
+  p, li { font-size: 15.5px; line-height: 1.7; color: var(--hm-ink-soft); }
+  .lede { font-size: 20px; line-height: 1.55; color: var(--hm-ink); max-width: 720px; margin-bottom: 48px; font-family: var(--font-display); font-style: italic; }
+  ul { padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid rgba(26,26,26,.1); vertical-align: top; }
+  th { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hm-ink-muted); font-weight: 400; }
+  .pillbar { display: flex; gap: 12px; margin-bottom: 48px; padding: 20px 24px; border: 1px solid rgba(26,26,26,.12); background: var(--hm-paper-warm); }
+  .pillbar .pick { flex: 1; }
+  .pillbar .pick .k { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hm-ink-muted); margin-bottom: 6px; }
+  .pillbar .pick .v { font-family: var(--font-display); font-size: 18px; font-style: italic; }
+  .rec { background: var(--hm-ink); color: var(--hm-paper); padding: 40px; margin: 56px 0; }
+  .rec .k { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(250,246,242,.65); margin-bottom: 12px; }
+  .rec h3 { font-family: var(--font-display); font-size: 32px; letter-spacing: -0.01em; text-transform: none; font-weight: 400; margin: 0 0 16px; color: var(--hm-paper); }
+  .rec p { color: rgba(250,246,242,.85); margin: 0; }
+  .back { display: inline-block; font-family: var(--font-sans); font-weight: 500; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--hm-ink); border-bottom: 1px solid var(--hm-ink); padding-bottom: 2px; text-decoration: none; margin-bottom: 48px; }
+  em.italic { font-style: italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Back to the prototype</a>
+  <div class="eyebrow">Appendix A · Architecture &amp; Feasibility</div>
+  <h1>How we <em>build</em> the new HairMNL.com.</h1>
+  <p class="lede">Three options, one recommendation, and a plan that survives a single product designer and Claude Code.</p>
+
+  <div class="pillbar">
+    <div class="pick"><div class="k">Selected direction</div><div class="v">Hydrogen / Oxygen headless</div></div>
+    <div class="pick"><div class="k">Estimated build</div><div class="v">10–14 weeks, 1 designer + CC</div></div>
+    <div class="pick"><div class="k">Apps retained</div><div class="v">Reamaze · Klaviyo · Judge.me · LoyaltyLion · Limespot · Bundles</div></div>
+  </div>
+
+  <h2>The three options, at a glance.</h2>
+  <table>
+    <thead><tr><th>Axis</th><th>Shopify OS 2.0 theme</th><th>Hydrogen / Oxygen headless</th><th>Hybrid (headless home/PDP + Liquid checkout)</th></tr></thead>
+    <tbody>
+      <tr><th>UX ceiling</th><td>Medium. Sections &amp; blocks only.</td><td>High. React components, custom motion, shared UI with iOS app.</td><td>High on public pages, capped on account/cart.</td></tr>
+      <tr><th>Build speed</th><td>Fastest. Pipeline already paid for.</td><td>Slower up front, fastest thereafter with Claude Code.</td><td>Two codebases — slower.</td></tr>
+      <tr><th>App compatibility</th><td>All 3rd-party apps work out of the box.</td><td>Reamaze ✓ (script tag). Klaviyo ✓ (SDK). Judge.me ✓ (API). LoyaltyLion ✓ (SDK). Limespot ✓ (Storefront API). Bundles: most apps ship a Hydrogen-compatible path (Ryviu, Limespot, LoyaltyLion); confirm your vendor early.</td><td>Apps on headless pages need SDK work; Liquid pages keep app embeds free.</td></tr>
+      <tr><th>Checkout</th><td>Shopify Checkout (unchanged).</td><td>Shopify Checkout — redirect from the headless cart.</td><td>Shopify Checkout.</td></tr>
+      <tr><th>CMS / Merchandising</th><td>Shopify admin, sections + metafields.</td><td>Shopify admin + metaobjects; journal on Sanity or Shopify blog.</td><td>Split. Editors learn two systems.</td></tr>
+      <tr><th>Hosting / cost</th><td>Already paid.</td><td>Oxygen is included with Shopify Plus — $0 extra infra. Advanced plan adds ~$399/mo.</td><td>Oxygen + existing theme.</td></tr>
+      <tr><th>Claude-Code-friendliness</th><td>Good. Liquid is terse; agent can iterate fast.</td><td><strong>Best.</strong> React + TS + Tailwind + a single repo. Agent can read, test, and PR.</td><td>Mediocre. Agent juggles two mental models.</td></tr>
+      <tr><th>Risk</th><td>Low. But you inherit Pipeline's ceiling.</td><td>Medium. You own performance + app integrations.</td><td>Higher. Two surfaces to keep in sync.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="rec">
+    <div class="k">Recommendation</div>
+    <h3>Go Hydrogen on Oxygen — and let Claude Code carry the weight.</h3>
+    <p>The brand moment you're aiming for — duotone hero photography, the Diagnose → Prescribe consult woven into the mega-menu, the routine builder, editorial blocks interleaved with PLPs, shared components with the iOS app — lives on the far side of what OS 2.0 sections comfortably allow. Hydrogen closes that gap. And because you're "vibe-coding" with Claude Code, React + TypeScript is the friendliest surface: the agent can own the repo end-to-end, write tests, open PRs, and regenerate whole routes without breaking Liquid mental models.</p>
+  </div>
+
+  <h2>Why not the full Shopify theme route?</h2>
+  <p>Pipeline 6 is a solid commerce chassis, but you'd spend the first month fighting its sections to approximate the new mega-menu and PDP. Every editorial interstitial becomes a custom block; every routine-builder step becomes a Liquid section with its own schema. You'd ship faster in week one, slower in month three, and the ceiling would always be "what fits inside a section schema." Not the brief.</p>
+
+  <h2>Why not hybrid?</h2>
+  <p>Because you have one designer and an agent. Keeping a Liquid account area in sync with a Hydrogen storefront means two build pipelines, two deployment stories, and two places an app integration can drift. The win (keeping a few Liquid pages alive) doesn't outweigh the cognitive tax on a solo team.</p>
+
+  <h2>The stack, opinionated.</h2>
+  <h3>Core</h3>
+  <ul>
+    <li><strong>Hydrogen v2</strong> on <strong>Oxygen</strong> — Remix-based, SSR by default. Zero-config deploys from GitHub.</li>
+    <li><strong>TypeScript, strict.</strong> Design tokens as a typed <code>theme.ts</code> shipped from the existing <code>tokens.css</code>.</li>
+    <li><strong>Storefront API</strong> for catalog, cart, customer. <strong>Customer Account API</strong> for the logged-in experience.</li>
+    <li><strong>Shopify Checkout</strong> — untouched, conversion intact, PCI handled.</li>
+  </ul>
+  <h3>Content &amp; merchandising</h3>
+  <ul>
+    <li>Product data, collections, metaobjects → <strong>Shopify admin</strong> (unchanged for your merch team).</li>
+    <li>The Journal →<strong> Shopify blog</strong> until volume demands Sanity.</li>
+    <li>Mega-menu, hero slots, editorial blocks → <strong>Shopify metaobjects</strong>, surfaced as typed queries.</li>
+  </ul>
+  <h3>Third-party apps — retained</h3>
+  <table>
+    <thead><tr><th>App</th><th>How it plugs in</th></tr></thead>
+    <tbody>
+      <tr><th>Reamaze</th><td>Script embed on _app; widget appears in both Hydrogen and checkout.</td></tr>
+      <tr><th>Klaviyo</th><td>Client SDK + server-side events via Klaviyo API (viewed_product, added_to_cart, started_checkout). Better than Liquid pixel.</td></tr>
+      <tr><th>Judge.me</th><td>Read reviews via Judge.me API; write via their JS widget or custom form → API. Star summaries become first-class components.</td></tr>
+      <tr><th>LoyaltyLion</th><td>Hydrogen SDK (loyaltylion-sdk). Points widget + TOUSLED member price on PDP become real components, not an iframe.</td></tr>
+      <tr><th>Limespot</th><td>Storefront API endpoint; we render their recommendations inside our ProductCard. Cross-sell in cart uses the same call.</td></tr>
+      <tr><th>Bundles</th><td>Most bundle apps (Bundler, Ryviu, Shopify Bundles) expose a line-item-properties path; the routine-builder is a bundle.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Shared code with the iOS app.</h2>
+  <p>Since the mobile app already exists in SwiftUI, "shared code" means <em class="italic">shared design contract</em>, not shared runtime. Publish <code>@hairmnl/tokens</code> (colors, type, motion, spacing) as a small package; iOS mirrors it via a generated <code>Tokens.swift</code> from the same JSON. Same language, two runtimes, zero drift.</p>
+
+  <h2>Phased delivery.</h2>
+  <table>
+    <thead><tr><th>Phase</th><th>Weeks</th><th>Scope</th></tr></thead>
+    <tbody>
+      <tr><th>00</th><td>1</td><td>Oxygen repo scaffold, token sync, CI, Shopify dev store, preview URL.</td></tr>
+      <tr><th>01</th><td>2–3</td><td>Header + mega-menu (3 variants hidden behind a flag), Home, Footer, Cart drawer.</td></tr>
+      <tr><th>02</th><td>4–5</td><td>PLP with filters + editorial interstitials, search overlay, Limespot recs.</td></tr>
+      <tr><th>03</th><td>6–7</td><td>PDP: gallery, variants, Judge.me, expert note, ingredients/how-to-use, compare, Pairs Nicely.</td></tr>
+      <tr><th>04</th><td>8–9</td><td>Diagnose → Prescribe consult + routine builder (bundle). LoyaltyLion wiring.</td></tr>
+      <tr><th>05</th><td>10</td><td>Journal, SEO, analytics, Klaviyo events, Reamaze embed.</td></tr>
+      <tr><th>06</th><td>11–12</td><td>Accessibility sweep (WCAG 2.2 AA per the DS spec), motion pass, performance budget (LCP &lt; 2.0s on 4G).</td></tr>
+      <tr><th>07</th><td>13–14</td><td>Content migration from Pipeline, staged launch behind a DNS flip, 48h war-room.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Risks and how we defuse them.</h2>
+  <ul>
+    <li><strong>App vendor support for headless.</strong> Confirm with each vendor before week 1. LoyaltyLion and Limespot are already Hydrogen-friendly; Reamaze and Klaviyo are SDK-based so they don't care.</li>
+    <li><strong>SEO regressions during migration.</strong> Keep URLs identical; ship a one-time 301 map; preserve metafields; crawl the old Pipeline site pre-launch and diff against the new.</li>
+    <li><strong>Checkout handoff latency.</strong> Mitigate with Cart API prefetch on hover of "Checkout."</li>
+    <li><strong>Solo-agent bus factor.</strong> Every component is a typed, isolated unit; Claude Code keeps a living component inventory in <code>CLAUDE.md</code> so the next session lands on its feet.</li>
+  </ul>
+
+  <h2>What stays out of scope for v1.</h2>
+  <p>HairMNL Studio booking UI, Backbar B2B portal, gifting builder, and the full TOUSLED rewards catalog — all deferred to phase 08. They ship on the same chassis, just not on opening day.</p>
+
+  <a class="back" href="index.html" style="margin-top: 48px;">← Back to the prototype</a>
+</div>
+</body>
+</html>

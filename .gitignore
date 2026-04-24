@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Node (in case anyone adds tooling later)
+node_modules/
+npm-debug.log
+
+# Screenshot scratch
+_check/
