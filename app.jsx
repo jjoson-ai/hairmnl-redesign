@@ -69,31 +69,30 @@ function App() {
         {route.name === 'checkout' && <Checkout items={cart} mode={tweaks.checkoutMode} onNav={nav} />}
       </main>
       {cartOpen && <CartDrawer items={cart} onClose={() => setCartOpen(false)} onUpdate={updateQty} onRemove={removeItem} onAdd={add} onCheckout={() => { setCartOpen(false); nav('checkout'); }} />}
-      {tweaksOpen && <TweaksPanel tweaks={tweaks} update={updateTweak} onClose={() => { setTweaksOpen(false); window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*'); }} />}
-      {standalone && !tweaksOpen && (
-        <button onClick={() => setTweaksOpen(true)} style={{ position:'fixed', bottom: 24, right: 24, zIndex: 150, background:'var(--hm-ink)', color:'var(--hm-paper)', border: 0, borderRadius: 100, padding:'12px 18px', fontFamily:'var(--font-sans)', fontSize: 11, letterSpacing:'0.18em', textTransform:'uppercase', fontWeight: 500, cursor:'pointer', boxShadow:'0 10px 30px rgba(26,26,26,.25)', display:'inline-flex', alignItems:'center', gap: 8 }} aria-label="Open Tweaks">
-          <span style={{ width: 8, height: 8, borderRadius: '50%', background:'var(--hm-peach)' }}></span>
-          Tweaks
-        </button>
-      )}
+      {standalone && <TweaksPanel tweaks={tweaks} update={updateTweak} open={tweaksOpen} onToggle={() => setTweaksOpen(o => { const next = !o; if (!next) window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*'); return next; })} />}
     </>
   );
 }
 
-const TweaksPanel = ({ tweaks, update, onClose }) => (
+const TweaksPanel = ({ tweaks, update, open, onToggle }) => (
   <div style={{ position:'fixed', bottom: 24, right: 24, width: 320, background:'var(--hm-paper)', border:'1px solid var(--hm-ink)', zIndex: 200, fontFamily:'var(--font-sans)', boxShadow:'0 20px 60px rgba(26,26,26,.2)' }}>
-    <div style={{ padding:'16px 20px', borderBottom:'1px solid var(--color-hairline)', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-      <div style={{ fontFamily:'var(--font-sans)', fontWeight: 500, fontSize: 11, letterSpacing:'0.18em', textTransform:'uppercase' }}>Tweaks</div>
-      <button onClick={onClose} style={{ background:'none', border:0, cursor:'pointer' }}><Icon name="close" size={16} /></button>
-    </div>
-    <div style={{ padding: 20 }}>
-      <TweakGroup label="Navigation" val={tweaks.navMode} opts={[['editorial','Mega-menu'],['concern','Concern-first'],['commandbar','Command bar'],['diagnose','Diagnose-first'],['minimal','Minimal'],['twotier','Two-tier editorial'],['rail','Left rail'],['contextual','Contextual chips'],['mood','Mood-based'],['tabs','Top tabs']]} onChange={v => update('navMode', v)} />
-      <div style={{ fontFamily:'var(--font-mono)', fontSize: 10, lineHeight: 1.5, color:'var(--hm-ink-muted)', marginTop: -12, marginBottom: 18, paddingLeft: 2 }}>{navBlurb(tweaks.navMode)}</div>
-      <TweakGroup label="Palette" val={tweaks.palette} opts={[['default','Blush'],['sage','Sage'],['sand','Sand'],['lilac','Lilac'],['ink','Ink']]} onChange={v => update('palette', v)} />
-      <TweakGroup label="Density" val={tweaks.density} opts={[['compact','Compact'],['default','Default'],['roomy','Roomy']]} onChange={v => update('density', v)} />
-      <TweakGroup label="Checkout" val={tweaks.checkoutMode} opts={[['headless','Headless'],['hybrid','Hybrid'],['shopify20','Shopify 2.0']]} onChange={v => update('checkoutMode', v)} />
-      <div style={{ fontFamily:'var(--font-mono)', fontSize: 10, lineHeight: 1.5, color:'var(--hm-ink-muted)', marginTop: -12, marginBottom: 4, paddingLeft: 2 }}>{checkoutBlurb(tweaks.checkoutMode)}</div>
-    </div>
+    <button onClick={onToggle} style={{ width:'100%', padding:'14px 20px', borderBottom: open ? '1px solid var(--color-hairline)' : '0', display:'flex', justifyContent:'space-between', alignItems:'center', background:'none', border:0, borderRadius:0, cursor:'pointer', textAlign:'left' }} aria-expanded={open}>
+      <div style={{ display:'flex', alignItems:'center', gap: 10 }}>
+        <span style={{ width: 8, height: 8, borderRadius:'50%', background:'var(--hm-peach)' }}></span>
+        <span style={{ fontFamily:'var(--font-sans)', fontWeight: 500, fontSize: 11, letterSpacing:'0.18em', textTransform:'uppercase', color:'var(--hm-ink)' }}>Tweaks</span>
+      </div>
+      <span style={{ fontFamily:'var(--font-mono)', fontSize: 16, color:'var(--hm-ink)', transform: open ? 'rotate(0deg)' : 'rotate(180deg)', transition:'transform .15s ease' }}>˅</span>
+    </button>
+    {open && (
+      <div style={{ padding: 20 }}>
+        <TweakGroup label="Navigation" val={tweaks.navMode} opts={[['editorial','Mega-menu'],['concern','Concern-first'],['commandbar','Command bar'],['diagnose','Diagnose-first'],['minimal','Minimal'],['twotier','Two-tier editorial'],['rail','Left rail'],['contextual','Contextual chips'],['mood','Mood-based'],['tabs','Top tabs']]} onChange={v => update('navMode', v)} />
+        <div style={{ fontFamily:'var(--font-mono)', fontSize: 10, lineHeight: 1.5, color:'var(--hm-ink-muted)', marginTop: -12, marginBottom: 18, paddingLeft: 2 }}>{navBlurb(tweaks.navMode)}</div>
+        <TweakGroup label="Palette" val={tweaks.palette} opts={[['default','Blush'],['sage','Sage'],['sand','Sand'],['lilac','Lilac'],['ink','Ink']]} onChange={v => update('palette', v)} />
+        <TweakGroup label="Density" val={tweaks.density} opts={[['compact','Compact'],['default','Default'],['roomy','Roomy']]} onChange={v => update('density', v)} />
+        <TweakGroup label="Checkout" val={tweaks.checkoutMode} opts={[['headless','Headless'],['hybrid','Hybrid'],['shopify20','Shopify 2.0']]} onChange={v => update('checkoutMode', v)} />
+        <div style={{ fontFamily:'var(--font-mono)', fontSize: 10, lineHeight: 1.5, color:'var(--hm-ink-muted)', marginTop: -12, marginBottom: 4, paddingLeft: 2 }}>{checkoutBlurb(tweaks.checkoutMode)}</div>
+      </div>
+    )}
   </div>
 );
 const checkoutBlurb = (m) => ({
