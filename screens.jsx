@@ -239,7 +239,7 @@ const PDP = ({ context, onNav, onAdd, onOpen }) => {
 };
 
 /* ------------------- CART DRAWER ------------------- */
-const CartDrawer = ({ items, onClose, onUpdate, onRemove, onAdd }) => {
+const CartDrawer = ({ items, onClose, onUpdate, onRemove, onAdd, onCheckout }) => {
   const { PRODUCTS } = window.HM.data;
   const sub = items.reduce((s,i) => s + i.price * i.qty, 0);
   const target = 2000;
@@ -303,7 +303,7 @@ const CartDrawer = ({ items, onClose, onUpdate, onRemove, onAdd }) => {
             <div className="row"><span>Subtotal</span><span>P {sub.toLocaleString()}</span></div>
             <div className="row"><span>TOUSLED points earned</span><span style={{ color:'var(--hm-terracotta)' }}>+{Math.floor(sub/10)} pts</span></div>
             <div className="row total"><span>Total</span><span>P {sub.toLocaleString()}</span></div>
-            <button className="btn solid" style={{ width:'100%', marginTop:8 }}>Checkout · Shopify secure <Icon name="arrowR" size={14}/></button>
+            <button className="btn solid" onClick={onCheckout} style={{ width:'100%', marginTop:8 }}>Checkout · Shopify secure <Icon name="arrowR" size={14}/></button>
             <div style={{ textAlign:'center', fontFamily:'var(--font-mono)', fontSize:10, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--hm-ink-muted)', marginTop:12 }}>✓ Shop Pay · GCash · Visa · Mastercard</div>
           </div>
         )}

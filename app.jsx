@@ -5,6 +5,7 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "navMode": "editorial",
   "palette": "default",
   "density": "default",
+  "checkoutMode": "headless",
   "showTweaks": true
 }/*EDITMODE-END*/;
 
@@ -59,14 +60,15 @@ function App() {
   return (
     <>
       <Header onNav={nav} onOpenCart={() => setCartOpen(true)} cartCount={cartCount} navMode={tweaks.navMode} currentRoute={route.name} currentCtx={route.ctx} />
-      <main data-screen-label={route.name === 'home' ? '01 Home' : route.name === 'category' ? '02 Category' : route.name === 'product' ? '03 Product' : route.name === 'journal' ? '04 Journal' : route.name === 'quiz' ? '05 Consult' : route.name}>
+      <main data-screen-label={route.name === 'home' ? '01 Home' : route.name === 'category' ? '02 Category' : route.name === 'product' ? '03 Product' : route.name === 'journal' ? '04 Journal' : route.name === 'quiz' ? '05 Consult' : route.name === 'checkout' ? '06 Checkout' : route.name}>
         {route.name === 'home' && <Home onNav={nav} onAdd={add} onOpen={openProduct} />}
         {route.name === 'category' && <Category context={route.ctx} onNav={nav} onOpen={openProduct} onAdd={add} />}
         {route.name === 'product' && <PDP context={route.ctx} onNav={nav} onAdd={add} onOpen={openProduct} />}
         {route.name === 'journal' && <Journal onNav={nav} />}
         {route.name === 'quiz' && <Quiz onNav={nav} onAdd={add} />}
+        {route.name === 'checkout' && <Checkout items={cart} mode={tweaks.checkoutMode} onNav={nav} />}
       </main>
-      {cartOpen && <CartDrawer items={cart} onClose={() => setCartOpen(false)} onUpdate={updateQty} onRemove={removeItem} onAdd={add} />}
+      {cartOpen && <CartDrawer items={cart} onClose={() => setCartOpen(false)} onUpdate={updateQty} onRemove={removeItem} onAdd={add} onCheckout={() => { setCartOpen(false); nav('checkout'); }} />}
       {tweaksOpen && <TweaksPanel tweaks={tweaks} update={updateTweak} onClose={() => { setTweaksOpen(false); window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*'); }} />}
       {standalone && !tweaksOpen && (
         <button onClick={() => setTweaksOpen(true)} style={{ position:'fixed', bottom: 24, right: 24, zIndex: 150, background:'var(--hm-ink)', color:'var(--hm-paper)', border: 0, borderRadius: 100, padding:'12px 18px', fontFamily:'var(--font-sans)', fontSize: 11, letterSpacing:'0.18em', textTransform:'uppercase', fontWeight: 500, cursor:'pointer', boxShadow:'0 10px 30px rgba(26,26,26,.25)', display:'inline-flex', alignItems:'center', gap: 8 }} aria-label="Open Tweaks">
@@ -89,9 +91,17 @@ const TweaksPanel = ({ tweaks, update, onClose }) => (
       <div style={{ fontFamily:'var(--font-mono)', fontSize: 10, lineHeight: 1.5, color:'var(--hm-ink-muted)', marginTop: -12, marginBottom: 18, paddingLeft: 2 }}>{navBlurb(tweaks.navMode)}</div>
       <TweakGroup label="Palette" val={tweaks.palette} opts={[['default','Blush'],['sage','Sage'],['sand','Sand'],['lilac','Lilac'],['ink','Ink']]} onChange={v => update('palette', v)} />
       <TweakGroup label="Density" val={tweaks.density} opts={[['compact','Compact'],['default','Default'],['roomy','Roomy']]} onChange={v => update('density', v)} />
+      <TweakGroup label="Checkout" val={tweaks.checkoutMode} opts={[['headless','Headless'],['hybrid','Hybrid'],['shopify20','Shopify 2.0']]} onChange={v => update('checkoutMode', v)} />
+      <div style={{ fontFamily:'var(--font-mono)', fontSize: 10, lineHeight: 1.5, color:'var(--hm-ink-muted)', marginTop: -12, marginBottom: 4, paddingLeft: 2 }}>{checkoutBlurb(tweaks.checkoutMode)}</div>
     </div>
   </div>
 );
+const checkoutBlurb = (m) => ({
+  headless: 'Own domain, own pixels. Hydrogen on Oxygen. 8–12 wk build.',
+  hybrid: 'Shopify chassis + UI extensions. PH rails, TOUSLED inline. 4–6 wk.',
+  shopify20: 'Stock hosted checkout. Logo + color swap only. 2–3 wk.',
+}[m] || '');
+
 const navBlurb = (m) => ({
   editorial: 'Status quo — mega-menu on hover.',
   concern: 'Concerns as primary items. Brand A–Z tucked secondary.',
