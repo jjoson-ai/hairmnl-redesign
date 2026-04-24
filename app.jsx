@@ -14,6 +14,12 @@ function App() {
   const [cartOpen, setCartOpen] = useAS(false);
   const [tweaks, setTweaks] = useAS(TWEAK_DEFAULTS);
   const [tweaksOpen, setTweaksOpen] = useAS(false);
+  const [standalone, setStandalone] = useAS(false);
+
+  useAE(() => {
+    try { if (window.parent === window) setStandalone(true); }
+    catch { setStandalone(true); }
+  }, []);
 
   useAE(() => {
     document.body.setAttribute('data-palette', tweaks.palette);
@@ -61,6 +67,12 @@ function App() {
       </main>
       {cartOpen && <CartDrawer items={cart} onClose={() => setCartOpen(false)} onUpdate={updateQty} onRemove={removeItem} onAdd={add} />}
       {tweaksOpen && <TweaksPanel tweaks={tweaks} update={updateTweak} onClose={() => { setTweaksOpen(false); window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*'); }} />}
+      {standalone && !tweaksOpen && (
+        <button onClick={() => setTweaksOpen(true)} style={{ position:'fixed', bottom: 24, right: 24, zIndex: 150, background:'var(--hm-ink)', color:'var(--hm-paper)', border: 0, borderRadius: 100, padding:'12px 18px', fontFamily:'var(--font-sans)', fontSize: 11, letterSpacing:'0.18em', textTransform:'uppercase', fontWeight: 500, cursor:'pointer', boxShadow:'0 10px 30px rgba(26,26,26,.25)', display:'inline-flex', alignItems:'center', gap: 8 }} aria-label="Open Tweaks">
+          <span style={{ width: 8, height: 8, borderRadius: '50%', background:'var(--hm-peach)' }}></span>
+          Tweaks
+        </button>
+      )}
     </>
   );
 }
