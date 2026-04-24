@@ -17,8 +17,9 @@ function App() {
   const [standalone, setStandalone] = useAS(false);
 
   useAE(() => {
-    try { if (window.parent === window) setStandalone(true); }
-    catch { setStandalone(true); }
+    try {
+      if (window.parent === window) { setStandalone(true); setTweaksOpen(true); }
+    } catch { setStandalone(true); setTweaksOpen(true); }
   }, []);
 
   useAE(() => {
